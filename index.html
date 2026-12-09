@@ -1,6 +1,164 @@
-<!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050b19"><title>Reza Web | طراحی سایت</title><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="brand" href="#home">Reza <span>Web</span></a><nav><a href="#services">خدمات</a><a href="#work">نمونه‌کارها</a><a href="#about">درباره ما</a></nav><a class="btn" href="#contact">شروع همکاری</a></header>
-<main><section class="hero" id="home"><p class="tag">طراحی وب‌سایت مدرن و حرفه‌ای</p><h1>کسب‌وکار تو،<br><span>یک قدم جلوتر</span></h1><p class="intro">با یک وب‌سایت زیبا، سریع و سازگار با موبایل، حضورت در اینترنت را حرفه‌ای شروع کن.</p><a class="btn" href="#contact">درخواست طراحی سایت</a></section>
-<section id="services"><p class="tag">چه کاری انجام می‌دهیم؟</p><h2>خدمات ما</h2><div class="cards"><article><b>01</b><h3>طراحی سایت شرکتی</h3><p>معرفی کسب‌وکار، خدمات و راه‌های ارتباطی با ظاهری حرفه‌ای.</p></article><article><b>02</b><h3>سایت فروشگاهی</h3><p>صفحه‌های مرتب برای معرفی محصولات و کمک به فروش آنلاین.</p></article><article><b>03</b><h3>طراحی واکنش‌گرا</h3><p>نمایش مناسب سایت در موبایل، تبلت و کامپیوتر.</p></article></div></section>
-<section id="work"><p class="tag">نگاهی به توانایی‌ها</p><h2>نمونه‌کارها</h2><p>نمونه‌کارهای جدید به‌زودی در این بخش قرار می‌گیرند.</p></section><section id="about"><p class="tag">درباره Reza Web</p><h2>ساده، مدرن و کاربردی</h2><p>هدف ما ساخت وب‌سایت‌هایی زیبا و کاربردی برای معرفی بهتر کسب‌وکارها در فضای اینترنت است.</p></section><section id="contact"><p class="tag">شروع همکاری</p><h2>برای طراحی سایت پیام بده</h2><p>اطلاعات تماس هنوز در سایت قرار داده نشده است.</p></section></main><footer>© 2026 Reza Web</footer></body></html>
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reza Web Shop | فروشگاه اینترنتی</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#fff;font-family:Tahoma,Arial;line-height:1.8}
+header{background:#0d1b2e;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid #203b5c}
+.logo{font-size:23px;font-weight:bold;color:#42a5ff}
+.logo span{color:white}
+button{border:0;border-radius:10px;padding:11px 17px;background:#1685ed;color:white;font-size:14px;cursor:pointer}
+.hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#102c50,#07111f)}
+.hero h1{font-size:30px;margin:5px}
+.hero p{color:#c5d7eb}
+input,select{padding:13px;border:1px solid #294361;border-radius:10px;background:#10243b;color:white;width:100%;font-size:15px}
+.search{max-width:500px;margin:20px auto}
+.categories{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:20px}
+.categories button{background:#183451}
+.categories button.active{background:#1685ed}
+main{padding:15px 5% 45px}
+.section-title{font-size:22px;margin:15px 0}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:17px}
+.card{background:#10243b;border:1px solid #244463;border-radius:15px;padding:15px;text-align:center}
+.pic{font-size:55px;background:#183653;border-radius:12px;padding:18px}
+.card h3{margin:8px 0}
+.price{color:#58b2ff;font-size:19px;font-weight:bold}
+.old{color:#91a5ba;text-decoration:line-through;font-size:13px}
+.card button{width:100%;margin-top:10px}
+.cart{background:#10243b;border:1px solid #244463;border-radius:15px;padding:18px;margin-top:30px}
+.cart-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #294361;padding:10px 0}
+.cart-item button{padding:5px 10px}
+.total{font-size:20px;color:#58b2ff;font-weight:bold;margin:15px 0}
+footer{text-align:center;background:#0d1b2e;padding:25px;color:#9fb5cc}
+.small{font-size:12px;color:#a9bfd5}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Reza <span>Web Shop</span></div>
+  <button onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">🛒 سبد خرید (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero">
+  <h1>به فروشگاه رضا خوش آمدید</h1>
+  <p>خرید آسان، سریع و مطمئن</p>
+  <div class="search">
+    <input id="search" placeholder="🔍 جست‌وجوی محصول..." oninput="render()">
+  </div>
+</section>
+
+<div class="categories" id="categories">
+  <button class="active" onclick="setCategory('همه',this)">همه محصولات</button>
+  <button onclick="setCategory('موبایل',this)">موبایل</button>
+  <button onclick="setCategory('لوازم جانبی',this)">لوازم جانبی</button>
+  <button onclick="setCategory('دیجیتال',this)">دیجیتال</button>
+</div>
+
+<main>
+  <h2 class="section-title">⭐ محصولات فروشگاه</h2>
+  <div class="products" id="products"></div>
+
+  <section class="cart" id="cart">
+    <h2>🛒 سبد خرید شما</h2>
+    <div id="cartItems">سبد خرید خالی است.</div>
+    <div class="total">مجموع: <span id="total">۰</span> تومان</div>
+    <button onclick="checkout()">ثبت سفارش آزمایشی</button>
+    <p class="small">این نسخه نمایشی است و سفارش را به فروشنده ارسال نمی‌کند.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="logo">Reza Web Shop</div>
+  <p>فروشگاهی ساده، زیبا و همیشه در دسترس</p>
+  <p>© 2026 تمامی حقوق محفوظ است.</p>
+</footer>
+
+<script>
+const products=[
+ {id:1,name:"گوشی هوشمند",cat:"موبایل",price:12000000,icon:"📱"},
+ {id:2,name:"هدفون بلوتوثی",cat:"لوازم جانبی",price:850000,icon:"🎧"},
+ {id:3,name:"ساعت هوشمند",cat:"دیجیتال",price:1750000,icon:"⌚"},
+ {id:4,name:"شارژر سریع",cat:"لوازم جانبی",price:450000,icon:"🔌"},
+ {id:5,name:"تبلت",cat:"موبایل",price:8500000,icon:"📲"},
+ {id:6,name:"اسپیکر بلوتوثی",cat:"دیجیتال",price:1250000,icon:"🔊"}
+];
+
+let cart=[];
+let category="همه";
+const money=n=>n.toLocaleString("fa-IR");
+
+function render(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const list=products.filter(p=>
+  (category==="همه"||p.cat===category)&&p.name.toLowerCase().includes(q)
+ );
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`
+ <article class="card">
+  <div class="pic">${p.icon}</div>
+  <h3>${p.name}</h3>
+  <p class="small">${p.cat}</p>
+  <div class="price">${money(p.price)} تومان</div>
+  <button onclick="add(${p.id})">افزودن به سبد خرید</button>
+ </article>`).join(""):"محصولی پیدا نشد.";
+}
+
+function setCategory(c,btn){
+ category=c;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function add(id){
+ const item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({id,qty:1});
+ updateCart();
+}
+
+function change(id,amount){
+ const item=cart.find(x=>x.id===id);
+ if(!item)return;
+ item.qty+=amount;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+ updateCart();
+}
+
+function updateCart(){
+ let total=0,count=0;
+ document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>{
+  const p=products.find(y=>y.id===x.id);
+  total+=p.price*x.qty;
+  count+=x.qty;
+  return `<div class="cart-item">
+   <span>${p.icon} ${p.name}<br>${money(p.price*x.qty)} تومان</span>
+   <span>
+    <button onclick="change(${p.id},1)">+</button>
+    ${money(x.qty)}
+    <button onclick="change(${p.id},-1)">−</button>
+   </span>
+  </div>`;
+ }).join(""):"سبد خرید خالی است.";
+ document.getElementById("total").textContent=money(total);
+ document.getElementById("count").textContent=money(count);
+}
+
+function checkout(){
+ if(!cart.length){alert("سبد خرید خالی است!");return;}
+ const summary=cart.map(x=>{
+  const p=products.find(y=>y.id===x.id);
+  return p.name+" × "+x.qty;
+ }).join("\n");
+ alert("سفارش آزمایشی شما:\n"+summary+"\nمجموع: "+document.getElementById("total").textContent+" تومان\n\nبرای دریافت واقعی سفارش باید سیستم ثبت سفارش متصل شود.");
+}
+
+render();
+updateCart();
+</script>
+</body>
+</html>
