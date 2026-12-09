@@ -7,158 +7,128 @@
 <title>Nova Shop | فروشگاه اینترنتی</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07111f;color:#fff;font-family:Tahoma,Arial;line-height:1.8}
-header{background:#0d1b2e;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid #203b5c}
+body{margin:0;background:#07111f;color:white;font-family:Tahoma,Arial;line-height:1.8}
+header{background:#0d1b2e;padding:16px 5%;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:23px;font-weight:bold;color:#42a5ff}
-.logo span{color:white}
 button{border:0;border-radius:10px;padding:11px 17px;background:#1685ed;color:white;font-size:14px;cursor:pointer}
-.hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#102c50,#07111f)}
-.hero h1{font-size:30px;margin:5px}
-.hero p{color:#c5d7eb}
-input,select{padding:13px;border:1px solid #294361;border-radius:10px;background:#10243b;color:white;width:100%;font-size:15px}
-.search{max-width:500px;margin:20px auto}
-.categories{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:20px}
-.categories button{background:#183451}
-.categories button.active{background:#1685ed}
-main{padding:15px 5% 45px}
-.section-title{font-size:22px;margin:15px 0}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:17px}
+.hero{text-align:center;padding:35px 15px;background:linear-gradient(135deg,#102c50,#07111f)}
+input{padding:12px;border:1px solid #294361;border-radius:9px;background:#10243b;color:white;width:100%;margin:6px 0}
+main{padding:20px 5%}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
 .card{background:#10243b;border:1px solid #244463;border-radius:15px;padding:15px;text-align:center}
-.pic{font-size:55px;background:#183653;border-radius:12px;padding:18px}
-.card h3{margin:8px 0}
-.price{color:#58b2ff;font-size:19px;font-weight:bold}
-.old{color:#91a5ba;text-decoration:line-through;font-size:13px}
-.card button{width:100%;margin-top:10px}
-.cart{background:#10243b;border:1px solid #244463;border-radius:15px;padding:18px;margin-top:30px}
-.cart-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #294361;padding:10px 0}
-.cart-item button{padding:5px 10px}
-.total{font-size:20px;color:#58b2ff;font-weight:bold;margin:15px 0}
-footer{text-align:center;background:#0d1b2e;padding:25px;color:#9fb5cc}
-.small{font-size:12px;color:#a9bfd5}
+.price{color:#42a5ff;font-size:19px;font-weight:bold}
+.admin{background:#10243b;padding:18px;border-radius:15px;margin:20px 0}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#9bb5d1}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">Reza <span>Web Shop</span></div>
-  <button onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">🛒 سبد خرید (<span id="count">0</span>)</button>
+<div class="logo">NOVA SHOP</div>
+<button onclick="showLogin()">مدیریت فروشگاه</button>
 </header>
 
 <section class="hero">
-  <h1>به فروشگاه نوا خوش آمدید</h1>
-  <p>خرید آسان، سریع و مطمئن</p>
-  <div class="search">
-    <input id="search" placeholder="🔍 جست‌وجوی محصول..." oninput="render()">
-  </div>
+<h1>به نوا شاپ خوش آمدید</h1>
+<p>خرید آسان و مطمئن</p>
+<input id="search" placeholder="جستجوی محصول..." oninput="render()">
 </section>
 
-<div class="categories" id="categories">
-  <button class="active" onclick="setCategory('همه',this)">همه محصولات</button>
-  <button onclick="setCategory('موبایل',this)">موبایل</button>
-  <button onclick="setCategory('لوازم جانبی',this)">لوازم جانبی</button>
-  <button onclick="setCategory('دیجیتال',this)">دیجیتال</button>
-</div>
-
 <main>
-  <h2 class="section-title">⭐ محصولات فروشگاه</h2>
-  <div class="products" id="products"></div>
+<section id="login" class="admin hidden">
+<h2>ورود مالک</h2>
+<input id="pass" type="password" placeholder="رمز مدیریت">
+<button onclick="login()">ورود</button>
+<p id="error"></p>
+</section>
 
-  <section class="cart" id="cart">
-    <h2>🛒 سبد خرید شما</h2>
-    <div id="cartItems">سبد خرید خالی است.</div>
-    <div class="total">مجموع: <span id="total">۰</span> تومان</div>
-    <button onclick="checkout()">ثبت سفارش آزمایشی</button>
-    <p class="small">این نسخه نمایشی است و سفارش را به فروشنده ارسال نمی‌کند.</p>
-  </section>
+<section id="panel" class="admin hidden">
+<h2>پنل مدیریت محصولات</h2>
+<input id="pname" placeholder="نام محصول">
+<input id="pprice" type="number" placeholder="قیمت به تومان">
+<button onclick="addProduct()">افزودن محصول</button>
+<div id="manage"></div>
+<button onclick="logout()">خروج از مدیریت</button>
+</section>
+
+<h2>محصولات فروشگاه</h2>
+<div class="products" id="products"></div>
 </main>
 
-<footer>
-  <div class="logo">Reza Web Shop</div>
-  <p>فروشگاهی ساده، زیبا و همیشه در دسترس</p>
-  <p>© 2026 تمامی حقوق محفوظ است.</p>
-</footer>
+<footer>تمام حقوق برای Nova Shop محفوظ است</footer>
 
 <script>
-const products=[
- {id:1,name:"گوشی هوشمند",cat:"موبایل",price:12000000,icon:"📱"},
- {id:2,name:"هدفون بلوتوثی",cat:"لوازم جانبی",price:850000,icon:"🎧"},
- {id:3,name:"ساعت هوشمند",cat:"دیجیتال",price:1750000,icon:"⌚"},
- {id:4,name:"شارژر سریع",cat:"لوازم جانبی",price:450000,icon:"🔌"},
- {id:5,name:"تبلت",cat:"موبایل",price:8500000,icon:"📲"},
- {id:6,name:"اسپیکر بلوتوثی",cat:"دیجیتال",price:1250000,icon:"🔊"}
+const password="2468";
+let products=JSON.parse(localStorage.getItem("novaProducts"))||[
+{name:"گوشی هوشمند",price:12000000},
+{name:"هدفون بی‌سیم",price:1500000},
+{name:"ساعت هوشمند",price:2500000}
 ];
 
-let cart=[];
-let category="همه";
-const money=n=>n.toLocaleString("fa-IR");
+function save(){
+localStorage.setItem("novaProducts",JSON.stringify(products));
+render();
+}
 
 function render(){
- const q=document.getElementById("search").value.trim().toLowerCase();
- const list=products.filter(p=>
-  (category==="همه"||p.cat===category)&&p.name.toLowerCase().includes(q)
- );
- document.getElementById("products").innerHTML=list.length?list.map(p=>`
- <article class="card">
-  <div class="pic">${p.icon}</div>
-  <h3>${p.name}</h3>
-  <p class="small">${p.cat}</p>
-  <div class="price">${money(p.price)} تومان</div>
-  <button onclick="add(${p.id})">افزودن به سبد خرید</button>
- </article>`).join(""):"محصولی پیدا نشد.";
+let q=document.getElementById("search").value.trim();
+document.getElementById("products").innerHTML=products
+.filter(p=>p.name.includes(q))
+.map(p=>`<div class="card"><h3>${p.name}</h3><div class="price">${Number(p.price).toLocaleString("fa-IR")} تومان</div></div>`).join("");
+if(document.getElementById("panel").classList.contains("hidden"))return;
+document.getElementById("manage").innerHTML=products.map((p,i)=>`
+<div class="card">
+<h3>${p.name}</h3>
+<input id="price${i}" type="number" value="${p.price}">
+<button onclick="changePrice(${i})">ذخیره قیمت</button>
+<button onclick="removeProduct(${i})">حذف محصول</button>
+</div>`).join("");
 }
 
-function setCategory(c,btn){
- category=c;
- document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
- btn.classList.add("active");
- render();
+function showLogin(){
+document.getElementById("login").classList.remove("hidden");
 }
 
-function add(id){
- const item=cart.find(x=>x.id===id);
- if(item)item.qty++;
- else cart.push({id,qty:1});
- updateCart();
+function login(){
+if(document.getElementById("pass").value===password){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("panel").classList.remove("hidden");
+render();
+}else{
+document.getElementById("error").textContent="رمز اشتباه است";
+}
 }
 
-function change(id,amount){
- const item=cart.find(x=>x.id===id);
- if(!item)return;
- item.qty+=amount;
- if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
- updateCart();
+function addProduct(){
+let name=document.getElementById("pname").value.trim();
+let price=Number(document.getElementById("pprice").value);
+if(!name||price<=0)return alert("نام و قیمت را درست وارد کن");
+products.push({name,price});
+save();
+document.getElementById("pname").value="";
+document.getElementById("pprice").value="";
 }
 
-function updateCart(){
- let total=0,count=0;
- document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>{
-  const p=products.find(y=>y.id===x.id);
-  total+=p.price*x.qty;
-  count+=x.qty;
-  return `<div class="cart-item">
-   <span>${p.icon} ${p.name}<br>${money(p.price*x.qty)} تومان</span>
-   <span>
-    <button onclick="change(${p.id},1)">+</button>
-    ${money(x.qty)}
-    <button onclick="change(${p.id},-1)">−</button>
-   </span>
-  </div>`;
- }).join(""):"سبد خرید خالی است.";
- document.getElementById("total").textContent=money(total);
- document.getElementById("count").textContent=money(count);
+function changePrice(i){
+let price=Number(document.getElementById("price"+i).value);
+if(price<=0)return alert("قیمت معتبر وارد کن");
+products[i].price=price;
+save();
+alert("قیمت ذخیره شد");
 }
 
-function checkout(){
- if(!cart.length){alert("سبد خرید خالی است!");return;}
- const summary=cart.map(x=>{
-  const p=products.find(y=>y.id===x.id);
-  return p.name+" × "+x.qty;
- }).join("\n");
- alert("سفارش آزمایشی شما:\n"+summary+"\nمجموع: "+document.getElementById("total").textContent+" تومان\n\nبرای دریافت واقعی سفارش باید سیستم ثبت سفارش متصل شود.");
+function removeProduct(i){
+if(confirm("این محصول حذف شود؟")){
+products.splice(i,1);
+save();
+}
+}
+
+function logout(){
+document.getElementById("panel").classList.add("hidden");
 }
 
 render();
-updateCart();
 </script>
 </body>
 </html>
