@@ -4,9 +4,340 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nova Shop</title>
+<title>Nova Shop | فروشگاه دیجیتال</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5f7;color:#222;font-family:Tahoma,Arial}
-header{background:#172554;color:white;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{font-size:25
+body{margin:0;background:#f3f4f6;color:#222;font-family:Tahoma,Arial}
+header{background:#172554;color:white;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:bold;color:#facc15}
+input,select{padding:12px;border:1px solid #ddd;border-radius:8px;font:inherit;max-width:100%}
+button{border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font-weight:bold}
+.search{flex:1;min-width:180px}
+.search input{width:100%}
+.cartBtn{background:#facc15;color:#172554}
+nav{background:white;padding:13px 5%;display:flex;gap:20px;overflow:auto}
+nav a{color:#333;text-decoration:none;white-space:nowrap}
+.hero{margin:20px auto;width:92%;padding:35px;background:linear-gradient(120deg,#172554,#2563eb);color:white;border-radius:18px}
+.hero h1{font-size:27px}
+.hero p{line-height:2}
+.section{width:92%;margin:25px auto}
+.categories{display:flex;gap:10px;flex-wrap:wrap}
+.categories button{background:white;border:1px solid #ddd;flex:1;min-width:110px}
+.categories button.active{background:#172554;color:white}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:15px}
+.product{background:white;border-radius:13px;padding:13px;box-shadow:0 2px 8px #ddd}
+.photo{height:125px;background:#eef2ff;border-radius:9px;display:grid;place-items:center;font-size:55px}
+.product h3{font-size:14px;line-height:1.8;min-height:48px}
+.price{color:#dc2626;font-size:17px;font-weight:bold}
+.product button{background:#172554;color:white;width:100%;margin-top:10px}
+.panel{background:white;width:92%;margin:25px auto;padding:20px;border-radius:14px;box-shadow:0 2px 8px #ddd}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #eee;padding:10px 0}
+.row span{flex:1}
+.hidden{display:none!important}
+footer{background:#172554;color:white;text-align:center;padding:30px;line-height:2;margin-top:40px}
+#toast{position:fixed;bottom:15px;left:15px;background:#222;color:white;padding:14px;border-radius:9px;display:none}
+@media(max-width:550px){.hero{padding:22px}.hero h1{font-size:21px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">NOVA SHOP</div>
+<div class="search"><input id="search" placeholder="🔍 جست‌وجوی محصول..." oninput="render()"></div>
+<button class="cartBtn" onclick="showCart()">🛒 سبد خرید (<span id="count">0</span>)</button>
+</header>
+
+<nav>
+<a href="#">صفحه اصلی</a>
+<a href="#categories">دسته‌بندی</a>
+<a href="#products">محصولات</a>
+<a href="#admin">مدیریت فروشگاه</a>
+<a href="#about">درباره ما</a>
+</nav>
+
+<section class="hero">
+<h1>به Nova Shop خوش آمدید</h1>
+<p>فروشگاه بزرگ لپ‌تاپ، کامپیوتر، قطعات و لوازم دیجیتال</p>
+<button class="cartBtn" onclick="document.getElementById('products').scrollIntoView()">مشاهده محصولات</button>
+</section>
+
+<section class="section" id="categories">
+<h2>دسته‌بندی محصولات</h2>
+<div class="categories" id="categoriesList"></div>
+</section>
+
+<section class="section" id="products">
+<h2>محصولات فروشگاه <span id="productCount"></span></h2>
+<div class="products" id="productList"></div>
+</section>
+
+<section class="panel hidden" id="cartPanel">
+<h2>🛒 سبد خرید</h2>
+<div id="cartItems"></div>
+<h3>مجموع: <span id="total">۰</span> تومان</h3>
+<button class="cartBtn" onclick="checkout()">ثبت درخواست خرید</button>
+<button onclick="closeCart()">بستن</button>
+</section>
+
+<section class="panel" id="admin">
+<h2>🔐 مدیریت فروشگاه</h2>
+<div id="loginBox">
+<p>رمز ورود مدیریت را وارد کن:</p>
+<input id="password" type="password" placeholder="رمز مدیریت">
+<button class="cartBtn" onclick="login()">ورود</button>
+</div>
+<div id="adminBox" class="hidden">
+<h3>افزودن محصول</h3>
+<input id="newName" placeholder="نام محصول">
+<input id="newPrice" type="number" placeholder="قیمت تومان">
+<select id="newCategory">
+<option>لپ‌تاپ</option>
+<option>کامپیوتر</option>
+<option>قطعات کامپیوتر</option>
+<option>مانیتور</option>
+<option>لوازم جانبی</option>
+</select>
+<button class="cartBtn" onclick="addProduct()">افزودن محصول</button>
+<h3>تغییر قیمت و حذف محصولات</h3>
+<div id="adminProducts"></div>
+<button onclick="logout()">خروج</button>
+</div>
+</section>
+
+<section class="section" id="about">
+<h2>درباره Nova Shop</h2>
+<p>فروشگاه اینترنتی محصولات دیجیتال و کامپیوتری.</p>
+</section>
+
+<footer>
+<h2>NOVA SHOP</h2>
+فروشگاه اینترنتی محصولات دیجیتال
+<p>تمام حقوق محفوظ است.</p>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+const groups = [
+{
+category:"لپ‌تاپ",icon:"💻",
+brands:["ASUS","Lenovo","HP","Dell","Acer","MSI","Apple","Gigabyte","Samsung","Huawei"],
+models:["VivoBook","IdeaPad","Pavilion","Inspiron","Aspire","Katana","MacBook Air","Aorus","Galaxy Book","MateBook"],
+prices:[28000000,32000000,35000000,39000000,42000000,48000000,55000000,62000000,75000000,95000000]
+},
+{
+category:"کامپیوتر",icon:"🖥️",
+brands:["Gaming","Office","Professional","Nova","Intel","AMD","ASUS","MSI","HP","Dell"],
+models:["Core i3","Core i5","Core i7","Core i9","Ryzen 3","Ryzen 5","Ryzen 7","Ryzen 9","Workstation","Mini PC"],
+prices:[18000000,25000000,32000000,42000000,28000000,35000000,48000000,65000000,75000000,22000000]
+},
+{
+category:"قطعات کامپیوتر",icon:"🎮",
+brands:["NVIDIA","AMD","Intel","ASUS","MSI","Gigabyte","Kingston","Corsair","Samsung","WD"],
+models:["RTX 4060","RTX 4070","RTX 4080","RTX 4090","RX 6600","RX 7600","Core i5","Core i7","Ryzen 7","SSD 1TB"],
+prices:[22000000,38000000,65000000,120000000,18000000,25000000,12000000,22000000,18000000,6500000]
+},
+{
+category:"مانیتور",icon:"🖥️",
+brands:["ASUS","Samsung","LG","AOC","MSI","Dell","Acer","BenQ","Xiaomi","ViewSonic"],
+models:["22 اینچ","24 اینچ","27 اینچ","32 اینچ","Full HD","2K Gaming","4K UHD","Curved","144Hz","240Hz"],
+prices:[4500000,6000000,8500000,14000000,5500000,12000000,22000000,16000000,9000000,25000000]
+},
+{
+category:"لوازم جانبی",icon:"🎧",
+brands:["Logitech","Razer","Redragon","HyperX","A4Tech","Green","Cooler Master","Corsair","SteelSeries","Rapoo"],
+models:["ماوس گیمینگ","کیبورد مکانیکی","هدست گیمینگ","پد موس","وب‌کم","اسپیکر","میکروفون","دسته بازی","فن خنک‌کننده","پایه لپ‌تاپ"],
+prices:[900000,2200000,3500000,500000,1800000,2500000,4000000,3200000,1500000,1200000]
+}
+];
+
+let products=[];
+let id=1;
+
+groups.forEach(g=>{
+ for(let i=0;i<50;i++){
+  const brand=g.brands[i%10];
+  const model=g.models[Math.floor(i/10)];
+  const price=g.prices[i%10]+Math.floor(i/10)*500000;
+  products.push({
+   id:id++,
+   name:brand+" "+model+" مدل "+(i+1),
+   category:g.category,
+   icon:g.icon,
+   price:price
+  });
+ }
+});
+
+try{
+ const saved=localStorage.getItem("novaProducts");
+ if(saved) products=JSON.parse(saved);
+}catch(e){}
+
+let cart=[];
+let activeCategory="همه";
+
+function save(){
+ try{localStorage.setItem("novaProducts",JSON.stringify(products))}
+ catch(e){toast("فضای ذخیره‌سازی کافی نیست")}
+}
+
+function toman(n){
+ return Number(n).toLocaleString("fa-IR");
+}
+
+function renderCategories(){
+ const box=document.getElementById("categoriesList");
+ box.innerHTML="";
+ ["همه",...groups.map(g=>g.category)].forEach(c=>{
+  const b=document.createElement("button");
+  b.textContent=c;
+  if(activeCategory===c)b.classList.add("active");
+  b.onclick=()=>{activeCategory=c;render()};
+  box.appendChild(b);
+ });
+}
+
+function render(){
+ renderCategories();
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const filtered=products.filter(p=>
+  (activeCategory==="همه"||p.category===activeCategory)&&
+  p.name.toLowerCase().includes(q)
+ );
+ document.getElementById("productCount").textContent="("+toman(filtered.length)+")";
+ const box=document.getElementById("productList");
+ box.innerHTML="";
+ filtered.forEach(p=>{
+  const card=document.createElement("div");
+  card.className="product";
+  const photo=document.createElement("div");
+  photo.className="photo";
+  photo.textContent=p.icon||"📦";
+  const name=document.createElement("h3");
+  name.textContent=p.name;
+  const cat=document.createElement("small");
+  cat.textContent=p.category;
+  const price=document.createElement("div");
+  price.className="price";
+  price.textContent=toman(p.price)+" تومان";
+  const btn=document.createElement("button");
+  btn.textContent="افزودن به سبد خرید";
+  btn.onclick=()=>addCart(p.id);
+  card.append(photo,cat,name,price,btn);
+  box.appendChild(card);
+ });
+}
+
+function addCart(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ cart.push({...p});
+ document.getElementById("count").textContent=cart.length;
+ toast("به سبد خرید اضافه شد");
+}
+
+function showCart(){
+ document.getElementById("cartPanel").classList.remove("hidden");
+ drawCart();
+}
+
+function closeCart(){
+ document.getElementById("cartPanel").classList.add("hidden");
+}
+
+function drawCart(){
+ const box=document.getElementById("cartItems");
+ box.innerHTML="";
+ let total=0;
+ cart.forEach((p,i)=>{
+  total+=Number(p.price);
+  const row=document.createElement("div");
+  row.className="row";
+  const name=document.createElement("span");
+  name.textContent=p.name+" - "+toman(p.price)+" تومان";
+  const btn=document.createElement("button");
+  btn.textContent="حذف";
+  btn.onclick=()=>{cart.splice(i,1);document.getElementById("count").textContent=cart.length;drawCart()};
+  row.append(name,btn);
+  box.appendChild(row);
+ });
+ document.getElementById("total").textContent=toman(total);
+}
+
+function checkout(){
+ if(!cart.length){toast("سبد خرید خالی است");return}
+ toast("برای پرداخت آنلاین باید درگاه پرداخت متصل شود");
+}
+
+function login(){
+ if(document.getElementById("password").value==="Nova@7391"){
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("adminBox").classList.remove("hidden");
+  renderAdmin();
+ }else toast("رمز اشتباه است");
+}
+
+function logout(){
+ document.getElementById("loginBox").classList.remove("hidden");
+ document.getElementById("adminBox").classList.add("hidden");
+ document.getElementById("password").value="";
+}
+
+function addProduct(){
+ const name=document.getElementById("newName").value.trim();
+ const price=Number(document.getElementById("newPrice").value);
+ const category=document.getElementById("newCategory").value;
+ const group=groups.find(g=>g.category===category);
+ if(!name||price<=0){toast("نام و قیمت معتبر وارد کن");return}
+ products.unshift({
+  id:Date.now(),name,price,category,icon:group.icon
+ });
+ save();render();renderAdmin();
+ document.getElementById("newName").value="";
+ document.getElementById("newPrice").value="";
+ toast("محصول اضافه شد");
+}
+
+function renderAdmin(){
+ const box=document.getElementById("adminProducts");
+ box.innerHTML="";
+ products.forEach(p=>{
+  const row=document.createElement("div");
+  row.className="row";
+  const name=document.createElement("span");
+  name.textContent=p.name;
+  const input=document.createElement("input");
+  input.type="number";
+  input.value=p.price;
+  input.style.width="115px";
+  const change=document.createElement("button");
+  change.textContent="ثبت قیمت";
+  change.onclick=()=>{
+   const value=Number(input.value);
+   if(value<=0){toast("قیمت نامعتبر است");return}
+   p.price=value;save();render();toast("قیمت ذخیره شد");
+  };
+  const del=document.createElement("button");
+  del.textContent="حذف";
+  del.onclick=()=>{
+   if(confirm("محصول حذف شود؟")){
+    products=products.filter(x=>x.id!==p.id);
+    save();render();renderAdmin();
+   }
+  };
+  row.append(name,input,change,del);
+  box.appendChild(row);
+ });
+}
+
+function toast(msg){
+ const t=document.getElementById("toast");
+ t.textContent=msg;t.style.display="block";
+ setTimeout(()=>t.style.display="none",2500);
+}
+
+render();
+</script>
+</body>
+</html>
