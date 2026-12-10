@@ -3,184 +3,303 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نوا مارکت | سوپرمارکت</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نوا مارکت</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f4f7f4;color:#222}
-header{background:#087b45;color:white;text-align:center;padding:24px 12px}
-header h1{margin:0 0 8px;font-size:30px}
-header p{margin:0}
-.tools{padding:15px;max-width:1200px;margin:auto}
-input,select{font-family:inherit;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:14px}
-#search{width:100%;margin-bottom:12px}
-#categories{width:100%;background:white}
-#count{padding:12px;color:#555}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;padding:12px;max-width:1250px;margin:auto}
-.card{background:white;border-radius:13px;overflow:hidden;box-shadow:0 2px 9px #0001;padding-bottom:12px}
-.card img{width:100%;height:135px;object-fit:cover;background:#eee}
-.card h3{font-size:14px;margin:10px 9px;min-height:34px}
-.category{font-size:11px;color:#777;margin:0 9px 8px}
-.price{display:flex;gap:5px;margin:8px}
-.price input{width:100%;min-width:0;padding:9px}
-.price span{font-size:12px;align-self:center}
-.save{display:block;width:calc(100% - 16px);margin:8px auto 0;background:#087b45;color:white;border:0;padding:9px;border-radius:8px;font-family:inherit}
+body{margin:0;font-family:Tahoma;background:#f3f6f3;color:#222}
+header{background:#087b45;color:white;text-align:center;padding:22px}
+header h1{margin:0 0 8px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:white;padding:12px}
+button{border:0;border-radius:8px;padding:10px 14px;background:#087b45;color:white;font-family:inherit;cursor:pointer}
+button.red{background:#c62828}
+button.gray{background:#555}
+.container{max-width:1200px;margin:auto;padding:14px}
+input,select{padding:11px;border:1px solid #ccc;border-radius:8px;font-family:inherit;max-width:100%}
+#search{width:100%;margin-bottom:10px}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+.filters select{flex:1}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 7px #0001;padding-bottom:12px}
+.card img{width:100%;height:140px;object-fit:cover;background:#eee}
+.card h3{font-size:14px;margin:10px;min-height:32px}
+.card p{font-size:12px;color:#777;margin:8px 10px}
+.card .price{font-weight:bold;color:#087b45;margin:10px}
+.card button{display:block;width:calc(100% - 20px);margin:5px auto}
+.panel{display:none;background:white;padding:15px;border-radius:12px;margin:15px 0}
+.panel h2{color:#087b45}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.formgrid input,.formgrid select{width:100%}
+.adminitem,.cartitem{padding:10px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.adminitem img{width:55px;height:55px;object-fit:cover;border-radius:8px}
+.cartitem span{font-size:13px}
+.total{font-size:19px;font-weight:bold;margin:15px 0}
 footer{text-align:center;padding:25px;color:#777}
+.hidden{display:none}
 </style>
 </head>
 <body>
 
 <header>
 <h1>🛒 نوا مارکت</h1>
-<p>فروشگاه بزرگ مواد غذایی و لوازم مصرفی</p>
+<p>فروشگاه آنلاین مواد غذایی، آرایشی و بهداشتی</p>
 </header>
 
-<div class="tools">
-<input id="search" placeholder="🔎 نام محصول را جست‌وجو کن..." oninput="showProducts()">
-<select id="categories" onchange="showProducts()">
-<option value="همه">همه محصولات</option>
+<nav>
+<button onclick="home()">صفحه فروشگاه</button>
+<button onclick="openCart()">🛍 سبد خرید (<span id="cartCount">0</span>)</button>
+<button onclick="adminLogin()">⚙️ مدیریت فروشگاه</button>
+</nav>
+
+<div class="container">
+
+<section id="shop">
+<input id="search" placeholder="🔎 جست‌وجوی محصول..." oninput="render()">
+<div class="filters">
+<select id="category" onchange="render()">
+<option value="همه">همه دسته‌ها</option>
 </select>
-<div id="count"></div>
+<select id="sort" onchange="render()">
+<option value="normal">مرتب‌سازی معمولی</option>
+<option value="cheap">ارزان‌ترین</option>
+<option value="expensive">گران‌ترین</option>
+</select>
+</div>
+<div id="products" class="products"></div>
+</section>
+
+<section id="admin" class="panel">
+<h2>⚙️ مدیریت نوا مارکت</h2>
+<p>از این قسمت می‌توانی محصول اضافه کنی و قیمت‌ها را تغییر بدهی.</p>
+<h3>افزودن محصول جدید</h3>
+<div class="formgrid">
+<input id="newName" placeholder="نام محصول">
+<select id="newCategory"></select>
+<input id="newPrice" type="number" placeholder="قیمت به تومان">
+<input id="newImage" placeholder="لینک عکس محصول">
+</div>
+<br>
+<button onclick="addProduct()">➕ ثبت محصول</button>
+<hr>
+<h3>مدیریت محصولات</h3>
+<div id="adminList"></div>
+<button class="red" onclick="logout()">خروج از مدیریت</button>
+</section>
+
+<section id="cart" class="panel">
+<h2>🛍 سبد خرید</h2>
+<div id="cartList"></div>
+<div class="total" id="total">مجموع: ۰ تومان</div>
+<button onclick="home()">ادامه خرید</button>
+</section>
+
 </div>
 
-<main class="products" id="products"></main>
 <footer>نوا مارکت | خرید آسان و سریع</footer>
 
 <script>
-const groups = {
-"لبنیات": [
-"شیر کم چرب","شیر پرچرب","شیر بدون لاکتوز","ماست ساده","ماست موسیر",
-"ماست چکیده","دوغ ساده","دوغ گازدار","پنیر سفید","پنیر خامه‌ای",
-"پنیر پیتزا","کره","خامه صبحانه","کشک","بستنی"
-],
-"نوشیدنی": [
-"آب معدنی","آب گازدار","نوشابه خانواده","نوشابه قوطی","دلستر",
-"آبمیوه پاکتی","آب پرتقال","آب سیب","شربت","انرژی‌زا",
-"چای سرد","قهوه آماده"
-],
-"برنج و حبوبات": [
-"برنج ایرانی","برنج هندی","برنج پاکستانی","عدس","نخود",
-"لوبیا قرمز","لوبیا چیتی","لوبیا سفید","ماش","لپه",
-"بلغور گندم","جو پرک","سویا","رشته آش"
-],
-"روغن و مواد غذایی": [
-"روغن مایع","روغن سرخ‌کردنی","روغن زیتون","رب گوجه‌فرنگی","ماکارونی",
-"اسپاگتی","سوپ آماده","آرد سفید","آرد ذرت","نشاسته",
-"قند","شکر","نمک","سرکه","آبلیمو","آبغوره",
-"عسل","مربا","مایونز","سس کچاپ","سس خردل"
-],
-"تنقلات و خوراکی": [
-"چیپس","پفک","پاپ‌کورن","بیسکویت","ویفر","کیک",
-"کلوچه","شکلات تخته‌ای","شکلات مغزدار","آبنبات","آدامس",
-"تافی","پاستیل","تخمه","بادام زمینی","پسته","گردو",
-"کشمش","خرما","ژله"
-],
-"صبحانه": [
-"چای کیسه‌ای","چای ایرانی","قهوه فوری","نسکافه","پودر کاکائو",
-"کورن‌فلکس","غلات صبحانه","شکلات صبحانه","حلوا شکری","ارده",
-"عسل صبحانه","کره بادام زمینی"
-],
-"میوه و سبزیجات": [
-"سیب","موز","پرتقال","نارنگی","لیموترش","خیار",
-"گوجه فرنگی","سیب زمینی","پیاز","هویج","کاهو",
-"کلم","فلفل دلمه‌ای","بادمجان","سبزی خوردن","سیر"
-],
-"مواد پروتئینی و منجمد": [
-"تخم مرغ","مرغ بسته‌بندی","سوسیس","کالباس","همبرگر",
-"ناگت مرغ","ماهی منجمد","میگو","پنیر پیتزا منجمد","سبزی منجمد"
-],
-"شوینده و بهداشتی": [
-"مایع ظرفشویی","مایع دستشویی","پودر لباسشویی","مایع لباسشویی",
-"نرم‌کننده لباس","سفیدکننده","جرم‌گیر","شیشه‌شوی","دستمال کاغذی",
-"دستمال توالت","دستمال حوله‌ای","کیسه زباله","اسکاچ","سیم ظرفشویی",
-"شامپو","نرم‌کننده مو","خمیردندان","مسواک","صابون","شامپو بدن",
-"مایع ضدعفونی","پوشک بچه","نوار بهداشتی","تیغ اصلاح"
-],
-"لوازم خانه و یکبارمصرف": [
-"لیوان یکبارمصرف","بشقاب یکبارمصرف","قاشق یکبارمصرف","چنگال یکبارمصرف",
-"ظرف فریزری","فویل آلومینیوم","سلفون","کاغذ روغنی","کبریت",
-"فندک","باتری قلمی","اسفنج","دستکش نظافت","خلال دندان"
-],
-"نان و محصولات آردی": [
-"نان تست","نان لواش","نان باگت","نان همبرگر","نان ساندویچی",
-"نان خشک","پودر سوخاری","خمیر پیتزا"
-]
+const images={
+"لبنیات":"https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500",
+"نوشیدنی":"https://images.unsplash.com/photo-1544145945-f90425340c7e?w=500",
+"برنج و حبوبات":"https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500",
+"مواد غذایی":"https://images.unsplash.com/photo-1542838132-92c53300491e?w=500",
+"تنقلات":"https://images.unsplash.com/photo-1621939514649-280e2aa2f7d1?w=500",
+"میوه و سبزیجات":"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=500",
+"پروتئینی":"https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=500",
+"شوینده":"https://images.unsplash.com/photo-1563453392212-326f5e854473?w=500",
+"بهداشتی":"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500",
+"آرایشی":"https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500",
+"خانه":"https://images.unsplash.com/photo-1556911220-bff31c812dba?w=500",
+"نان":"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500"
 };
 
-const categoryImages = {
-"لبنیات":"https://loremflickr.com/500/350/milk,dairy",
-"نوشیدنی":"https://loremflickr.com/500/350/juice,drink",
-"برنج و حبوبات":"https://loremflickr.com/500/350/rice,beans",
-"روغن و مواد غذایی":"https://loremflickr.com/500/350/grocery,food",
-"تنقلات و خوراکی":"https://loremflickr.com/500/350/snacks,candy",
-"صبحانه":"https://loremflickr.com/500/350/breakfast,food",
-"میوه و سبزیجات":"https://loremflickr.com/500/350/vegetables,fruit",
-"مواد پروتئینی و منجمد":"https://loremflickr.com/500/350/eggs,chicken",
-"شوینده و بهداشتی":"https://loremflickr.com/500/350/cleaning,products",
-"لوازم خانه و یکبارمصرف":"https://loremflickr.com/500/350/household,products",
-"نان و محصولات آردی":"https://loremflickr.com/500/350/bread,bakery"
+const catalog={
+"لبنیات":"شیر کم چرب،شیر پرچرب،ماست،ماست موسیر،پنیر سفید،پنیر خامه‌ای،پنیر پیتزا،کره،خامه،دوغ،کشک،بستنی",
+"نوشیدنی":"آب معدنی،نوشابه،دلستر،آبمیوه،شربت،قهوه آماده،چای سرد،انرژی‌زا",
+"برنج و حبوبات":"برنج ایرانی،برنج هندی،عدس،نخود،لوبیا قرمز،لوبیا چیتی،لپه،ماش،سویا،جو پرک",
+"مواد غذایی":"روغن مایع،روغن سرخ کردنی،رب گوجه،ماکارونی،آرد،قند،شکر،نمک،سرکه،آبلیمو،عسل،مربا،سس مایونز،سس کچاپ",
+"تنقلات":"چیپس،پفک،پاپ کورن،بیسکویت،ویفر،کیک،کلوچه،شکلات،آبنبات،آدامس،پاستیل،تخمه،بادام زمینی،پسته",
+"میوه و سبزیجات":"سیب،موز،پرتقال،نارنگی،لیمو،خیار،گوجه فرنگی،سیب زمینی،پیاز،هویج،کاهو،کلم،فلفل دلمه‌ای،سیر",
+"پروتئینی":"تخم مرغ،مرغ،سوسیس،کالباس،همبرگر،ناگت مرغ،ماهی،میگو",
+"شوینده":"مایع ظرفشویی،پودر لباسشویی،مایع لباسشویی،نرم کننده لباس،سفید کننده،جرم گیر،شیشه شوی،کیسه زباله،اسکاچ،دستکش نظافت",
+"بهداشتی":"شامپو،نرم کننده مو،شامپو بدن،صابون،خمیر دندان،مسواک،دستمال کاغذی،دستمال توالت،دستمال مرطوب،پوشک بچه،نوار بهداشتی،ضد عفونی کننده،تیغ اصلاح،مام،کرم مرطوب کننده،ضد آفتاب،ژل بهداشتی،پنبه،گوش پاک کن",
+"آرایشی":"رژ لب،ریمل،کرم پودر،پنکیک،لاک ناخن،پاک کننده آرایش،خط چشم،مداد ابرو،رژ گونه،عطر،ادکلن،بالم لب،کرم دست،کرم ضد جوش",
+"خانه":"لیوان یکبار مصرف،بشقاب یکبار مصرف،قاشق یکبار مصرف،فویل،سلفون،کبریت،فندک،باتری قلمی،خلال دندان،ظرف فریزری",
+"نان":"نان تست،نان لواش،نان باگت،نان همبرگر،نان ساندویچی،نان خشک،پودر سوخاری"
 };
 
-let savedPrices = JSON.parse(localStorage.getItem("novaPrices") || "{}");
-let allProducts = [];
-let id = 0;
+let products=JSON.parse(localStorage.getItem("nova_products")||"null");
+let cart=JSON.parse(localStorage.getItem("nova_cart")||"[]");
+let logged=false;
 
-for (const category in groups) {
-  groups[category].forEach(name => {
-    id++;
-    allProducts.push({
-      id,
-      name,
-      category,
-      image: categoryImages[category]
-    });
+function save(){
+ localStorage.setItem("nova_products",JSON.stringify(products));
+ localStorage.setItem("nova_cart",JSON.stringify(cart));
+}
+
+if(!products){
+ products=[];
+ let id=1;
+ for(const cat in catalog){
+  catalog[cat].split(",").forEach(name=>{
+   let group=cat;
+   let imgGroup=cat==="لبنیات"?"لبنیات":
+    cat==="نوشیدنی"?"نوشیدنی":
+    cat==="برنج و حبوبات"?"برنج و حبوبات":
+    cat==="مواد غذایی"?"مواد غذایی":
+    cat==="تنقلات"?"تنقلات":
+    cat==="میوه و سبزیجات"?"میوه و سبزیجات":
+    cat==="پروتئینی"?"پروتئینی":
+    cat==="شوینده"?"شوینده":
+    cat==="بهداشتی"?"بهداشتی":
+    cat==="آرایشی"?"آرایشی":
+    cat==="خانه"?"خانه":"نان";
+   products.push({id:id++,name,category:cat,price:0,image:images[imgGroup]});
   });
+ }
+ save();
 }
 
-const select = document.getElementById("categories");
-Object.keys(groups).forEach(category => {
-  const option = document.createElement("option");
-  option.value = category;
-  option.textContent = category;
-  select.appendChild(option);
-});
+function fillCategories(){
+ let cats=Object.keys(catalog);
+ document.getElementById("category").innerHTML=
+ '<option value="همه">همه دسته‌ها</option>'+cats.map(x=>`<option>${x}</option>`).join("");
+ document.getElementById("newCategory").innerHTML=
+ cats.map(x=>`<option>${x}</option>`).join("");
+}
+fillCategories();
 
-function showProducts(){
-  const search = document.getElementById("search").value.trim();
-  const category = select.value;
-  const filtered = allProducts.filter(p =>
-    p.name.includes(search) &&
-    (category === "همه" || p.category === category)
-  );
+function money(n){return Number(n||0).toLocaleString("fa-IR")+" تومان"}
 
-  document.getElementById("count").textContent =
-    "تعداد محصولات: " + filtered.length;
-
-  document.getElementById("products").innerHTML =
-    filtered.map(p => `
-      <div class="card">
-        <img src="${p.image}" alt="${p.name}" loading="lazy"
-             onerror="this.src='https://placehold.co/400x300?text=Product'">
-        <h3>${p.name}</h3>
-        <div class="category">${p.category}</div>
-        <div class="price">
-          <input type="number" min="0" placeholder="قیمت محصول"
-            id="price-${p.id}" value="${savedPrices[p.id] || ""}">
-          <span>تومان</span>
-        </div>
-        <button class="save" onclick="savePrice(${p.id})">ذخیره قیمت</button>
-      </div>
-    `).join("");
+function render(){
+ let q=document.getElementById("search").value.trim().toLowerCase();
+ let cat=document.getElementById("category").value;
+ let arr=products.filter(p=>
+  p.name.toLowerCase().includes(q)&&
+  (cat==="همه"||p.category===cat)
+ );
+ let sort=document.getElementById("sort").value;
+ if(sort==="cheap")arr.sort((a,b)=>a.price-b.price);
+ if(sort==="expensive")arr.sort((a,b)=>b.price-a.price);
+ document.getElementById("products").innerHTML=arr.map(p=>`
+ <article class="card">
+ <img src="${safe(p.image)}" alt="${safe(p.name)}" onerror="this.src='https://placehold.co/400x300?text=Product'">
+ <h3>${safe(p.name)}</h3>
+ <p>${safe(p.category)}</p>
+ <div class="price">${p.price>0?money(p.price):"قیمت وارد نشده"}</div>
+ <button onclick="addCart(${p.id})">افزودن به سبد خرید</button>
+ </article>`).join("")||"محصولی پیدا نشد";
 }
 
-function savePrice(id){
-  const value = document.getElementById("price-" + id).value;
-  savedPrices[id] = value;
-  localStorage.setItem("novaPrices", JSON.stringify(savedPrices));
-  alert("قیمت ذخیره شد");
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-showProducts();
+function addProduct(){
+ let name=document.getElementById("newName").value.trim();
+ let category=document.getElementById("newCategory").value;
+ let price=Number(document.getElementById("newPrice").value)||0;
+ let image=document.getElementById("newImage").value.trim()||images["مواد غذایی"];
+ if(!name){alert("نام محصول را وارد کن");return}
+ products.push({id:Date.now(),name,category,price,image});
+ save();render();adminList();
+ document.getElementById("newName").value="";
+ document.getElementById("newPrice").value="";
+ document.getElementById("newImage").value="";
+ alert("محصول اضافه شد");
+}
+
+function adminLogin(){
+ let pass=prompt("رمز ورود مدیریت را وارد کن:");
+ if(pass!=="1234"){alert("رمز اشتباه است");return}
+ logged=true;
+ document.getElementById("shop").classList.add("hidden");
+ document.getElementById("cart").style.display="none";
+ document.getElementById("admin").style.display="block";
+ adminList();
+}
+
+function adminList(){
+ if(!logged)return;
+ document.getElementById("adminList").innerHTML=products.map(p=>`
+ <div class="adminitem">
+ <img src="${safe(p.image)}" onerror="this.src='https://placehold.co/100x100'">
+ <div><b>${safe(p.name)}</b><br><small>${safe(p.category)}</small></div>
+ <input type="number" min="0" id="price${p.id}" value="${p.price}" placeholder="قیمت">
+ <button onclick="changePrice(${p.id})">ذخیره قیمت</button>
+ <button class="red" onclick="deleteProduct(${p.id})">حذف</button>
+ </div>`).join("");
+}
+
+function changePrice(id){
+ let p=products.find(x=>x.id===id);
+ let val=document.getElementById("price"+id).value;
+ if(val===""){alert("قیمت را وارد کن");return}
+ p.price=Number(val);
+ save();render();adminList();
+ alert("قیمت ذخیره شد");
+}
+
+function deleteProduct(id){
+ if(!confirm("این محصول حذف شود؟"))return;
+ products=products.filter(p=>p.id!==id);
+ save();render();adminList();
+}
+
+function logout(){
+ logged=false;
+ document.getElementById("admin").style.display="none";
+ document.getElementById("shop").classList.remove("hidden");
+}
+
+function home(){
+ document.getElementById("shop").classList.remove("hidden");
+ document.getElementById("admin").style.display="none";
+ document.getElementById("cart").style.display="none";
+}
+
+function addCart(id){
+ let p=products.find(x=>x.id===id);
+ if(!p||!p.price){alert("ابتدا قیمت این محصول باید توسط مدیریت وارد شود");return}
+ let item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({id,qty:1});
+ save();updateCount();alert("به سبد خرید اضافه شد");
+}
+
+function updateCount(){
+ document.getElementById("cartCount").textContent=
+ cart.reduce((sum,x)=>sum+x.qty,0);
+}
+
+function openCart(){
+ document.getElementById("shop").classList.add("hidden");
+ document.getElementById("admin").style.display="none";
+ document.getElementById("cart").style.display="block";
+ renderCart();
+}
+
+function renderCart(){
+ let total=0;
+ document.getElementById("cartList").innerHTML=cart.map(item=>{
+  let p=products.find(x=>x.id===item.id);
+  if(!p)return "";
+  total+=p.price*item.qty;
+  return `<div class="cartitem">
+  <span>${safe(p.name)} × ${item.qty}</span>
+  <span>${money(p.price*item.qty)}</span>
+  <button class="red" onclick="removeCart(${p.id})">حذف</button>
+  </div>`;
+ }).join("")||"سبد خرید خالی است";
+ document.getElementById("total").textContent="مجموع: "+money(total);
+}
+
+function removeCart(id){
+ cart=cart.filter(x=>x.id!==id);
+ save();updateCount();renderCart();
+}
+
+render();updateCount();
 </script>
 </body>
 </html>
