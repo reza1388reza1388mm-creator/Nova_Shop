@@ -3,303 +3,83 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>نوا مارکت</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دنیای آهنگ لری</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma;background:#f3f6f3;color:#222}
-header{background:#087b45;color:white;text-align:center;padding:22px}
-header h1{margin:0 0 8px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:white;padding:12px}
-button{border:0;border-radius:8px;padding:10px 14px;background:#087b45;color:white;font-family:inherit;cursor:pointer}
-button.red{background:#c62828}
-button.gray{background:#555}
-.container{max-width:1200px;margin:auto;padding:14px}
-input,select{padding:11px;border:1px solid #ccc;border-radius:8px;font-family:inherit;max-width:100%}
-#search{width:100%;margin-bottom:10px}
-.filters{display:flex;gap:8px;margin-bottom:12px}
-.filters select{flex:1}
-.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
-.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 7px #0001;padding-bottom:12px}
-.card img{width:100%;height:140px;object-fit:cover;background:#eee}
-.card h3{font-size:14px;margin:10px;min-height:32px}
-.card p{font-size:12px;color:#777;margin:8px 10px}
-.card .price{font-weight:bold;color:#087b45;margin:10px}
-.card button{display:block;width:calc(100% - 20px);margin:5px auto}
-.panel{display:none;background:white;padding:15px;border-radius:12px;margin:15px 0}
-.panel h2{color:#087b45}
-.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
-.formgrid input,.formgrid select{width:100%}
-.adminitem,.cartitem{padding:10px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.adminitem img{width:55px;height:55px;object-fit:cover;border-radius:8px}
-.cartitem span{font-size:13px}
-.total{font-size:19px;font-weight:bold;margin:15px 0}
-footer{text-align:center;padding:25px;color:#777}
-.hidden{display:none}
+body{margin:0;background:#10131c;color:white;font-family:tahoma}
+header{background:#171d2b;padding:25px;text-align:center}
+header h1{color:#ffb52e;font-size:30px}
+header p{color:#ccc}
+.search{width:90%;padding:14px;border:0;border-radius:12px;margin:15px auto;display:block;font-size:16px}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px}
+button{background:#ffad24;color:#111;border:0;padding:11px 18px;border-radius:9px;cursor:pointer}
+.container{padding:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#20283a;padding:18px;border-radius:15px;text-align:center}
+.card h3{color:#ffb52e}
+.card p{color:#ccc}
+audio{width:100%;margin-top:10px}
+footer{text-align:center;padding:25px;color:#aaa}
 </style>
 </head>
 <body>
 
 <header>
-<h1>🛒 نوا مارکت</h1>
-<p>فروشگاه آنلاین مواد غذایی، آرایشی و بهداشتی</p>
+<h1>🎵 دنیای آهنگ لری</h1>
+<p>بزرگترین آرشیو موسیقی لری</p>
 </header>
 
+<input class="search" id="search"
+placeholder="🔍 جستجوی آهنگ یا نام خواننده..."
+oninput="showSongs()">
+
 <nav>
-<button onclick="home()">صفحه فروشگاه</button>
-<button onclick="openCart()">🛍 سبد خرید (<span id="cartCount">0</span>)</button>
-<button onclick="adminLogin()">⚙️ مدیریت فروشگاه</button>
+<button onclick="filterSongs('همه')">همه آهنگ‌ها</button>
+<button onclick="filterSongs('خرم‌آبادی')">خرم‌آبادی</button>
+<button onclick="filterSongs('بختیاری')">بختیاری</button>
+<button onclick="filterSongs('لکی')">لکی</button>
 </nav>
 
-<div class="container">
+<div class="container" id="songs"></div>
 
-<section id="shop">
-<input id="search" placeholder="🔎 جست‌وجوی محصول..." oninput="render()">
-<div class="filters">
-<select id="category" onchange="render()">
-<option value="همه">همه دسته‌ها</option>
-</select>
-<select id="sort" onchange="render()">
-<option value="normal">مرتب‌سازی معمولی</option>
-<option value="cheap">ارزان‌ترین</option>
-<option value="expensive">گران‌ترین</option>
-</select>
-</div>
-<div id="products" class="products"></div>
-</section>
-
-<section id="admin" class="panel">
-<h2>⚙️ مدیریت نوا مارکت</h2>
-<p>از این قسمت می‌توانی محصول اضافه کنی و قیمت‌ها را تغییر بدهی.</p>
-<h3>افزودن محصول جدید</h3>
-<div class="formgrid">
-<input id="newName" placeholder="نام محصول">
-<select id="newCategory"></select>
-<input id="newPrice" type="number" placeholder="قیمت به تومان">
-<input id="newImage" placeholder="لینک عکس محصول">
-</div>
-<br>
-<button onclick="addProduct()">➕ ثبت محصول</button>
-<hr>
-<h3>مدیریت محصولات</h3>
-<div id="adminList"></div>
-<button class="red" onclick="logout()">خروج از مدیریت</button>
-</section>
-
-<section id="cart" class="panel">
-<h2>🛍 سبد خرید</h2>
-<div id="cartList"></div>
-<div class="total" id="total">مجموع: ۰ تومان</div>
-<button onclick="home()">ادامه خرید</button>
-</section>
-
-</div>
-
-<footer>نوا مارکت | خرید آسان و سریع</footer>
+<footer>
+تمامی حقوق متعلق به دنیای آهنگ لری است ❤️
+</footer>
 
 <script>
-const images={
-"لبنیات":"https://images.unsplash.com/photo-1563636619-e9143da7973b?w=500",
-"نوشیدنی":"https://images.unsplash.com/photo-1544145945-f90425340c7e?w=500",
-"برنج و حبوبات":"https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500",
-"مواد غذایی":"https://images.unsplash.com/photo-1542838132-92c53300491e?w=500",
-"تنقلات":"https://images.unsplash.com/photo-1621939514649-280e2aa2f7d1?w=500",
-"میوه و سبزیجات":"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=500",
-"پروتئینی":"https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=500",
-"شوینده":"https://images.unsplash.com/photo-1563453392212-326f5e854473?w=500",
-"بهداشتی":"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500",
-"آرایشی":"https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500",
-"خانه":"https://images.unsplash.com/photo-1556911220-bff31c812dba?w=500",
-"نان":"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500"
-};
+const music = [
+{title:"نمونه آهنگ لری ۱",artist:"علی‌اکبر شکارچی",type:"خرم‌آبادی",file:""},
+{title:"نمونه آهنگ لری ۲",artist:"رضا سقایی",type:"خرم‌آبادی",file:""},
+{title:"نمونه آهنگ لری ۳",artist:"مسعود بختیاری",type:"بختیاری",file:""},
+{title:"نمونه آهنگ لری ۴",artist:"حسین فرجی",type:"لکی",file:""},
+{title:"نمونه آهنگ لری ۵",artist:"حشمت‌الله لرنژاد",type:"لکی",file:""},
+{title:"نمونه آهنگ لری ۶",artist:"موسیقی محلی لرستان",type:"خرم‌آبادی",file:""}
+];
 
-const catalog={
-"لبنیات":"شیر کم چرب،شیر پرچرب،ماست،ماست موسیر،پنیر سفید،پنیر خامه‌ای،پنیر پیتزا،کره،خامه،دوغ،کشک،بستنی",
-"نوشیدنی":"آب معدنی،نوشابه،دلستر،آبمیوه،شربت،قهوه آماده،چای سرد،انرژی‌زا",
-"برنج و حبوبات":"برنج ایرانی،برنج هندی،عدس،نخود،لوبیا قرمز،لوبیا چیتی،لپه،ماش،سویا،جو پرک",
-"مواد غذایی":"روغن مایع،روغن سرخ کردنی،رب گوجه،ماکارونی،آرد،قند،شکر،نمک،سرکه،آبلیمو،عسل،مربا،سس مایونز،سس کچاپ",
-"تنقلات":"چیپس،پفک،پاپ کورن،بیسکویت،ویفر،کیک،کلوچه،شکلات،آبنبات،آدامس،پاستیل،تخمه،بادام زمینی،پسته",
-"میوه و سبزیجات":"سیب،موز،پرتقال،نارنگی،لیمو،خیار،گوجه فرنگی،سیب زمینی،پیاز،هویج،کاهو،کلم،فلفل دلمه‌ای،سیر",
-"پروتئینی":"تخم مرغ،مرغ،سوسیس،کالباس،همبرگر،ناگت مرغ،ماهی،میگو",
-"شوینده":"مایع ظرفشویی،پودر لباسشویی،مایع لباسشویی،نرم کننده لباس،سفید کننده،جرم گیر،شیشه شوی،کیسه زباله،اسکاچ،دستکش نظافت",
-"بهداشتی":"شامپو،نرم کننده مو،شامپو بدن،صابون،خمیر دندان،مسواک،دستمال کاغذی،دستمال توالت،دستمال مرطوب،پوشک بچه،نوار بهداشتی،ضد عفونی کننده،تیغ اصلاح،مام،کرم مرطوب کننده،ضد آفتاب،ژل بهداشتی،پنبه،گوش پاک کن",
-"آرایشی":"رژ لب،ریمل،کرم پودر،پنکیک،لاک ناخن،پاک کننده آرایش،خط چشم،مداد ابرو،رژ گونه،عطر،ادکلن،بالم لب،کرم دست،کرم ضد جوش",
-"خانه":"لیوان یکبار مصرف،بشقاب یکبار مصرف،قاشق یکبار مصرف،فویل،سلفون،کبریت،فندک،باتری قلمی،خلال دندان،ظرف فریزری",
-"نان":"نان تست،نان لواش،نان باگت،نان همبرگر،نان ساندویچی،نان خشک،پودر سوخاری"
-};
+let category="همه";
 
-let products=JSON.parse(localStorage.getItem("nova_products")||"null");
-let cart=JSON.parse(localStorage.getItem("nova_cart")||"[]");
-let logged=false;
+function showSongs(){
+let q=document.getElementById("search").value;
+let list=music.filter(s=>
+(s.title+" "+s.artist).includes(q) &&
+(category==="همه" || s.type===category)
+);
 
-function save(){
- localStorage.setItem("nova_products",JSON.stringify(products));
- localStorage.setItem("nova_cart",JSON.stringify(cart));
+document.getElementById("songs").innerHTML=list.map(s=>`
+<div class="card">
+<h3>🎤 ${s.artist}</h3>
+<p>${s.title}</p>
+<p>سبک: ${s.type}</p>
+${s.file ? `<audio controls src="${s.file}"></audio>` : `<p>فایل آهنگ هنوز اضافه نشده</p>`}
+</div>`).join("");
 }
 
-if(!products){
- products=[];
- let id=1;
- for(const cat in catalog){
-  catalog[cat].split(",").forEach(name=>{
-   let group=cat;
-   let imgGroup=cat==="لبنیات"?"لبنیات":
-    cat==="نوشیدنی"?"نوشیدنی":
-    cat==="برنج و حبوبات"?"برنج و حبوبات":
-    cat==="مواد غذایی"?"مواد غذایی":
-    cat==="تنقلات"?"تنقلات":
-    cat==="میوه و سبزیجات"?"میوه و سبزیجات":
-    cat==="پروتئینی"?"پروتئینی":
-    cat==="شوینده"?"شوینده":
-    cat==="بهداشتی"?"بهداشتی":
-    cat==="آرایشی"?"آرایشی":
-    cat==="خانه"?"خانه":"نان";
-   products.push({id:id++,name,category:cat,price:0,image:images[imgGroup]});
-  });
- }
- save();
+function filterSongs(c){
+category=c;
+showSongs();
 }
 
-function fillCategories(){
- let cats=Object.keys(catalog);
- document.getElementById("category").innerHTML=
- '<option value="همه">همه دسته‌ها</option>'+cats.map(x=>`<option>${x}</option>`).join("");
- document.getElementById("newCategory").innerHTML=
- cats.map(x=>`<option>${x}</option>`).join("");
-}
-fillCategories();
-
-function money(n){return Number(n||0).toLocaleString("fa-IR")+" تومان"}
-
-function render(){
- let q=document.getElementById("search").value.trim().toLowerCase();
- let cat=document.getElementById("category").value;
- let arr=products.filter(p=>
-  p.name.toLowerCase().includes(q)&&
-  (cat==="همه"||p.category===cat)
- );
- let sort=document.getElementById("sort").value;
- if(sort==="cheap")arr.sort((a,b)=>a.price-b.price);
- if(sort==="expensive")arr.sort((a,b)=>b.price-a.price);
- document.getElementById("products").innerHTML=arr.map(p=>`
- <article class="card">
- <img src="${safe(p.image)}" alt="${safe(p.name)}" onerror="this.src='https://placehold.co/400x300?text=Product'">
- <h3>${safe(p.name)}</h3>
- <p>${safe(p.category)}</p>
- <div class="price">${p.price>0?money(p.price):"قیمت وارد نشده"}</div>
- <button onclick="addCart(${p.id})">افزودن به سبد خرید</button>
- </article>`).join("")||"محصولی پیدا نشد";
-}
-
-function safe(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function addProduct(){
- let name=document.getElementById("newName").value.trim();
- let category=document.getElementById("newCategory").value;
- let price=Number(document.getElementById("newPrice").value)||0;
- let image=document.getElementById("newImage").value.trim()||images["مواد غذایی"];
- if(!name){alert("نام محصول را وارد کن");return}
- products.push({id:Date.now(),name,category,price,image});
- save();render();adminList();
- document.getElementById("newName").value="";
- document.getElementById("newPrice").value="";
- document.getElementById("newImage").value="";
- alert("محصول اضافه شد");
-}
-
-function adminLogin(){
- let pass=prompt("رمز ورود مدیریت را وارد کن:");
- if(pass!=="1234"){alert("رمز اشتباه است");return}
- logged=true;
- document.getElementById("shop").classList.add("hidden");
- document.getElementById("cart").style.display="none";
- document.getElementById("admin").style.display="block";
- adminList();
-}
-
-function adminList(){
- if(!logged)return;
- document.getElementById("adminList").innerHTML=products.map(p=>`
- <div class="adminitem">
- <img src="${safe(p.image)}" onerror="this.src='https://placehold.co/100x100'">
- <div><b>${safe(p.name)}</b><br><small>${safe(p.category)}</small></div>
- <input type="number" min="0" id="price${p.id}" value="${p.price}" placeholder="قیمت">
- <button onclick="changePrice(${p.id})">ذخیره قیمت</button>
- <button class="red" onclick="deleteProduct(${p.id})">حذف</button>
- </div>`).join("");
-}
-
-function changePrice(id){
- let p=products.find(x=>x.id===id);
- let val=document.getElementById("price"+id).value;
- if(val===""){alert("قیمت را وارد کن");return}
- p.price=Number(val);
- save();render();adminList();
- alert("قیمت ذخیره شد");
-}
-
-function deleteProduct(id){
- if(!confirm("این محصول حذف شود؟"))return;
- products=products.filter(p=>p.id!==id);
- save();render();adminList();
-}
-
-function logout(){
- logged=false;
- document.getElementById("admin").style.display="none";
- document.getElementById("shop").classList.remove("hidden");
-}
-
-function home(){
- document.getElementById("shop").classList.remove("hidden");
- document.getElementById("admin").style.display="none";
- document.getElementById("cart").style.display="none";
-}
-
-function addCart(id){
- let p=products.find(x=>x.id===id);
- if(!p||!p.price){alert("ابتدا قیمت این محصول باید توسط مدیریت وارد شود");return}
- let item=cart.find(x=>x.id===id);
- if(item)item.qty++;
- else cart.push({id,qty:1});
- save();updateCount();alert("به سبد خرید اضافه شد");
-}
-
-function updateCount(){
- document.getElementById("cartCount").textContent=
- cart.reduce((sum,x)=>sum+x.qty,0);
-}
-
-function openCart(){
- document.getElementById("shop").classList.add("hidden");
- document.getElementById("admin").style.display="none";
- document.getElementById("cart").style.display="block";
- renderCart();
-}
-
-function renderCart(){
- let total=0;
- document.getElementById("cartList").innerHTML=cart.map(item=>{
-  let p=products.find(x=>x.id===item.id);
-  if(!p)return "";
-  total+=p.price*item.qty;
-  return `<div class="cartitem">
-  <span>${safe(p.name)} × ${item.qty}</span>
-  <span>${money(p.price*item.qty)}</span>
-  <button class="red" onclick="removeCart(${p.id})">حذف</button>
-  </div>`;
- }).join("")||"سبد خرید خالی است";
- document.getElementById("total").textContent="مجموع: "+money(total);
-}
-
-function removeCart(id){
- cart=cart.filter(x=>x.id!==id);
- save();updateCount();renderCart();
-}
-
-render();updateCount();
+showSongs();
 </script>
 </body>
 </html>
