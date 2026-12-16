@@ -1,32 +1,192 @@
 
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    function owner() {
-      return signedIn() &&
-        request.auth.token.email == "YOUR_EMAIL@gmail.com";
-    }
-
-    function admin() {
-      return signedIn() &&
-        (owner() ||
-        (exists(/databases/$(database)/documents/roles/$(request.auth.token.email)) &&
-         get(/databases/$(database)/documents/roles/$(request.auth.token.email)).data.active == true));
-    }
-
-    match /roles/{email} {
-      allow read: if owner() || (signedIn() && request.auth.token.email == email);
-      allow write: if owner();
-    }
-
-    match /songs/{songId} {
-      allow read: if true;
-      allow create, update, delete: if admin();
-    }
-  }
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دنیای موزیک 🎵</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#100d19;color:white;
+ font-family:Tahoma,sans-serif;
+ padding-bottom:220px
 }
+header{
+ background:linear-gradient(120deg,#34115f,#8d35dc);
+ padding:30px 15px;text-align:center
+}
+header h1{margin:0;font-size:30px}
+header p{color:#ead8ff}
+.search{padding:18px}
+input[type=search]{
+ width:100%;padding:15px;border:0;
+ border-radius:14px;background:#282238;
+ color:white;font-size:16px
+}
+.categories{
+ display:flex;flex-wrap:wrap;
+ justify-content:center;gap:8px;padding:8px
+}
+button{
+ background:#873fe0;color:white;
+ border:0;padding:12px 17px;
+ border-radius:12px;cursor:pointer
+}
+button.active{background:#c17bff;color:#21102e}
+#songs{padding:10px}
+.song{
+ background:#211b30;padding:15px;
+ border-radius:14px;margin:10px 0;
+ display:flex;align-items:center;
+ justify-content:space-between;gap:8px
+}
+.song small{display:block;color:#b9a6d4;margin-top:7px}
+.song button{white-space:nowrap}
+.player{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#211632;border-top:2px solid #8843d8;
+ padding:15px;text-align:center;
+ box-shadow:0 -5px 25px #0008
+}
+.player h3{margin:5px;color:#d4a9ff}
+audio{width:100%;height:40px;margin-top:8px}
+.controls{display:flex;justify-content:center;gap:12px;margin:8px}
+.controls button{font-size:17px}
+.upload{
+ margin:15px;padding:18px;
+ background:#211b30;border-radius:15px;
+ text-align:center
+}
+.upload input{margin-top:12px;max-width:100%}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎵 دنیای موزیک</h1>
+<p>همه آهنگ‌ها در یک جا ❤️</p>
+</header>
+
+<div class="search">
+<input type="search" id="search"
+placeholder="🔍 اسم آهنگ یا خواننده را بنویس..."
+oninput="render()">
+</div>
+
+<div class="categories">
+<button class="active" onclick="filterSongs('همه',this)">همه</button>
+<button onclick="filterSongs('فارسی',this)">فارسی</button>
+<button onclick="filterSongs('لری',this)">لری</button>
+<button onclick="filterSongs('کردی',this)">کردی</button>
+<button onclick="filterSongs('ترکی',this)">ترکی</button>
+<button onclick="filterSongs('رپ',this)">رپ</button>
+</div>
+
+<div id="songs"></div>
+
+<div class="upload">
+<h3>📂 افزودن آهنگ از گوشی</h3>
+<p>فایل MP3 خودت را انتخاب کن</p>
+<input type="file" id="files" accept="audio/*" multiple>
+</div>
+
+<div class="player">
+<h3 id="now">🎧 دنیای موزیک</h3>
+<audio id="audio" controls preload="metadata"></audio>
+<div class="controls">
+<button onclick="prev()">⏮ قبلی</button>
+<button onclick="toggle()">▶ پخش / توقف</button>
+<button onclick="next()">بعدی ⏭</button>
+</div>
+</div>
+
+<script>
+const songs=[
+ {name:"آهنگ فارسی",artist:"خواننده فارسی",type:"فارسی",url:""},
+ {name:"آهنگ لری",artist:"خواننده لری",type:"لری",url:""},
+ {name:"آهنگ کردی",artist:"خواننده کردی",type:"کردی",url:""},
+ {name:"آهنگ ترکی",artist:"خواننده ترکی",type:"ترکی",url:""},
+ {name:"آهنگ رپ",artist:"خواننده رپ",type:"رپ",url:""}
+];
+
+let list=[...songs];
+let index=0;
+let category="همه";
+let audio=document.getElementById("audio");
+let localURLs=[];
+
+function filterSongs(type,btn){
+ category=type;
+ document.querySelectorAll(".categories button")
+ .forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function render(){
+ let q=document.getElementById("search").value.toLowerCase();
+ list=songs.filter(s=>
+ (category==="همه"||s.type===category)&&
+ (s.name+" "+s.artist).toLowerCase().includes(q)
+ );
+ document.getElementById("songs").innerHTML=
+ list.map((s,i)=>`
+ <div class="song">
+ <div>🎵 ${s.name}
+ <small>${s.artist} | ${s.type}</small></div>
+ <button onclick="playSong(${i})">▶ پخش</button>
+ </div>`).join("")||"<p>آهنگی پیدا نشد.</p>";
+}
+
+function playSong(i){
+ index=i;
+ let s=list[index];
+ if(!s)return;
+ if(!s.url){
+ alert("برای این آهنگ هنوز فایل صوتی اضافه نشده است.");
+ return;
+ }
+ audio.src=s.url;
+ document.getElementById("now").innerText="🎵 "+s.name;
+ audio.play().catch(()=>{});
+}
+
+function toggle(){
+ if(!audio.src){alert("اول یک آهنگ انتخاب کن.");return;}
+ if(audio.paused)audio.play();
+ else audio.pause();
+}
+
+function next(){
+ if(!list.length)return;
+ playSong((index+1)%list.length);
+}
+
+function prev(){
+ if(!list.length)return;
+ playSong((index-1+list.length)%list.length);
+}
+
+audio.addEventListener("ended",next);
+
+document.getElementById("files").addEventListener("change",function(){
+ for(const file of this.files){
+  const url=URL.createObjectURL(file);
+  localURLs.push(url);
+  songs.push({
+   name:file.name.replace(/\.[^/.]+$/,""),
+   artist:"آهنگ شخصی",
+   type:"فارسی",
+   url:url
+  });
+ }
+ render();
+ alert("آهنگ‌ها اضافه شدند 🎵");
+ this.value="";
+});
+
+render();
+</script>
+</body>
+</html>
